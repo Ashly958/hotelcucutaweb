@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { X, Calendar, User, DollarSign, AlertCircle, Loader2, Check } from 'lucide-react';
+import { Calendar, User, DollarSign, AlertCircle, Loader2, Check } from 'lucide-react';
 import type { CrearReservaDTO, OrigenReserva, RackHabitacion } from '../types/reserva.types';
 import { reservasService } from '../services/reservasService';
+import { Modal, Button } from '@/components';
 
 interface ModalCrearReservaProps {
   abierto: boolean;
@@ -71,17 +72,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
     return () => clearTimeout(timer);
   }, [numeroDocumento]);
 
-  // Bloqueo de scroll en body al abrir el modal
-  useEffect(() => {
-    if (abierto) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = 'unset';
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
-  }, [abierto]);
+
 
   useEffect(() => {
     if (preseleccion) {
@@ -168,35 +159,22 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 overflow-y-auto">
-      {/* Backdrop oscuro con blur que cubre toda la pantalla */}
-      <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity"
-        onClick={onCerrar}
-        aria-hidden="true"
-      />
-
-      {/* Contenedor del Modal */}
-      <div className="relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-200 animate-in fade-in zoom-in-95 duration-200 my-8 z-10">
-        {/* Cabecera */}
-        <div className="bg-slate-900 text-white p-5 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Calendar className="w-5 h-5 text-amber-400" />
-            <h3 className="font-bold text-lg">Nueva Reserva</h3>
-          </div>
-          <button onClick={onCerrar} className="p-1 hover:bg-slate-800 rounded-lg transition text-slate-400 hover:text-white">
-            <X className="w-5 h-5" />
-          </button>
+    <Modal
+      isOpen={abierto}
+      onClose={onCerrar}
+      title="Nueva Reserva"
+      subtitle="Crear reserva directa o de canal para el Rack de Habitaciones"
+      icon={<Calendar className="w-5 h-5 text-red-600" />}
+      maxWidth="2xl"
+    >
+      {errorLocal && (
+        <div className="mb-4 p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2.5 text-rose-700 text-sm">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{errorLocal}</span>
         </div>
+      )}
 
-        {errorLocal && (
-          <div className="m-5 p-3.5 bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-2.5 text-rose-700 text-sm">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errorLocal}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-5">
           {/* Selección de habitación y fechas */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
@@ -209,7 +187,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                   const hab = habitaciones.find((h) => h.id === id);
                   if (hab) setValorNoche(hab.precio_noche_base);
                 }}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 font-semibold"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600 font-semibold"
                 required
               >
                 {habitaciones.map((h) => (
@@ -235,7 +213,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                     setFechaSalida(d.toISOString().slice(0, 10));
                   }
                 }}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
                 required
               />
             </div>
@@ -251,7 +229,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                 })() : new Date().toISOString().slice(0, 10)}
                 value={fechaSalida}
                 onChange={(e) => setFechaSalida(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
                 required
               />
             </div>
@@ -271,7 +249,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                   value={nombres}
                   onChange={(e) => setNombres(e.target.value)}
                   placeholder="Ej. Carlos Alberto"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
                   required
                 />
               </div>
@@ -282,7 +260,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                   value={apellidos}
                   onChange={(e) => setApellidos(e.target.value)}
                   placeholder="Ej. Mendoza Rojas"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
                   required
                 />
               </div>
@@ -292,7 +270,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                   <select
                     value={tipoDocumento}
                     onChange={(e) => setTipoDocumento(e.target.value)}
-                    className="w-full px-2 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-2 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
                   >
                     <option value="CC">CC</option>
                     <option value="CE">CE</option>
@@ -320,7 +298,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                       value={numeroDocumento}
                       onChange={(e) => setNumeroDocumento(e.target.value)}
                       placeholder="1090123456"
-                      className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500 pr-8"
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600 pr-8"
                       required
                     />
                     {buscandoHuesped && (
@@ -339,7 +317,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                   value={telefono}
                   onChange={(e) => setTelefono(e.target.value)}
                   placeholder="310 123 4567"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
                 />
               </div>
               <div>
@@ -349,7 +327,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="cliente@ejemplo.com"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -360,7 +338,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                     min="1"
                     value={adultos}
                     onChange={(e) => setAdultos(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
                   />
                 </div>
                 <div>
@@ -370,7 +348,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                     min="0"
                     value={ninos}
                     onChange={(e) => setNinos(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
                   />
                 </div>
               </div>
@@ -379,7 +357,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                 <select
                   value={origen}
                   onChange={(e) => setOrigen(e.target.value as OrigenReserva)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
                 >
                   <option value="directa">Recepción Directa</option>
                   <option value="whatsapp">WhatsApp</option>
@@ -404,7 +382,7 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
                   min="0"
                   value={valorNoche}
                   onChange={(e) => setValorNoche(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
                   required
                 />
               </div>
@@ -439,29 +417,28 @@ export const ModalCrearReserva: React.FC<ModalCrearReservaProps> = ({
               value={notas}
               onChange={(e) => setNotas(e.target.value)}
               placeholder="Ej. Cama matrimonial, llegada después de las 6:00 PM..."
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-amber-500"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-red-600 focus:border-red-600"
             />
           </div>
 
           {/* Botones de acción */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
-            <button
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <Button
               type="button"
+              variant="outline"
               onClick={onCerrar}
-              className="px-4 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:bg-slate-100 transition"
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
-              disabled={enviando}
-              className="px-5 py-2 text-sm font-bold rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 shadow-sm transition disabled:opacity-50"
+              variant="primary"
+              cargando={enviando}
             >
-              {enviando ? 'Guardando...' : 'Crear Reserva'}
-            </button>
+              Crear Reserva
+            </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 };
