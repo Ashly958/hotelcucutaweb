@@ -11,6 +11,7 @@ import type { Estadia } from '@/modules/Estadias/types/estadia.types';
 import { Loading } from '@/components/Loading';
 import { Modal } from '@/components/Modal';
 import { Button } from '@/components/Button';
+import { alertaService } from '@/utils/alertaService';
 import {
   Car,
   Bike,
@@ -123,7 +124,7 @@ export function ParqueaderoPage() {
   const handleRegistrarIngreso = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!placaIngreso.trim()) {
-      alert('Por favor ingrese la placa del vehículo.');
+      alertaService.advertencia('Campo requerido', 'Por favor ingrese la placa del vehículo.');
       return;
     }
 
@@ -137,9 +138,27 @@ export function ParqueaderoPage() {
       });
       setModalIngresoAbierto(false);
       await cargarDatos();
-      alert(`Ingreso exitoso. Ficho generado: ${nuevo.ficho}`);
+      alertaService.exitoModal(
+        '¡Ingreso Registrado!',
+        `
+        <div style="font-size: 13px; color: #475569; text-align: center; line-height: 1.6;">
+          <p style="margin-bottom: 6px;">El vehículo ha sido registrado exitosamente en el sistema.</p>
+          <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; margin: 10px 0;">
+            <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600; letter-spacing: 0.5px;">Ficho Único Asignado</div>
+            <div style="font-size: 22px; font-weight: 800; font-family: monospace; color: #0f172a; margin: 4px 0;">${nuevo.ficho}</div>
+            <div style="display: inline-block; background-color: #fef3c7; border: 1px solid #fde68a; border-radius: 6px; padding: 2px 8px; font-weight: 800; font-family: monospace; font-size: 13px; color: #78350f;">
+              PLACA: ${nuevo.placa}
+            </div>
+          </div>
+          <p style="font-size: 11px; color: #94a3b8;">Estado: Dentro del parqueadero</p>
+        </div>
+        `
+      );
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Error al registrar el ingreso del vehículo.');
+      alertaService.error(
+        'Error al registrar ingreso',
+        err.response?.data?.message || 'Error al registrar el ingreso del vehículo.'
+      );
     } finally {
       setGuardandoIngreso(false);
     }
@@ -158,11 +177,39 @@ export function ParqueaderoPage() {
       setVehiculoParaSalida(null);
       setObservacionesSalida('');
       await cargarDatos();
-      alert(
-        `Liquidación completada:\nFicho: ${liquidado.ficho} | Placa: ${liquidado.placa}\nTiempo: ${liquidado.tiempo_formateado}\nTotal Cobrado: $${liquidado.valor_estimado_o_liquidado.toLocaleString('es-CO')} COP`
+      alertaService.exitoModal(
+        'Liquidación Completada',
+        `
+        <div style="font-size: 13px; color: #475569; text-align: center; line-height: 1.6;">
+          <p style="margin-bottom: 8px;">Salida del vehículo y cobro procesados correctamente.</p>
+          <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 14px; margin: 10px 0;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px;">
+              <span style="color: #64748b;">Ficho:</span>
+              <b style="font-family: monospace; color: #0f172a;">${liquidado.ficho}</b>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px;">
+              <span style="color: #64748b;">Placa:</span>
+              <b style="font-family: monospace; color: #0f172a;">${liquidado.placa}</b>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 12px;">
+              <span style="color: #64748b;">Tiempo de Estancia:</span>
+              <b style="color: #0f172a;">${liquidado.tiempo_formateado}</b>
+            </div>
+            <div style="border-top: 1px dashed #86efac; padding-top: 8px; margin-top: 4px;">
+              <div style="font-size: 11px; color: #166534; font-weight: 600;">Total Cobrado (Redondeado a 100 COP)</div>
+              <div style="font-size: 24px; font-weight: 800; color: #15803d; font-family: monospace;">
+                $${liquidado.valor_estimado_o_liquidado.toLocaleString('es-CO')} COP
+              </div>
+            </div>
+          </div>
+        </div>
+        `
       );
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Error al liquidar la salida del vehículo.');
+      alertaService.error(
+        'Error al liquidar salida',
+        err.response?.data?.message || 'Error al liquidar la salida del vehículo.'
+      );
     } finally {
       setProcesandoSalida(false);
     }
@@ -178,8 +225,12 @@ export function ParqueaderoPage() {
       });
       setModalTarifasAbierto(false);
       await cargarDatos();
+      alertaService.exito('Tarifas actualizadas', 'Las nuevas tarifas aplicarán a los próximos ingresos.');
     } catch (err: any) {
-      alert(err.response?.data?.message || 'Error al actualizar las tarifas.');
+      alertaService.error(
+        'Error al actualizar tarifas',
+        err.response?.data?.message || 'Error al actualizar las tarifas.'
+      );
     } finally {
       setGuardandoTarifas(false);
     }
