@@ -119,6 +119,24 @@ export const alertaService = {
   },
 
   /**
+   * Alerta de éxito con popup elegante.
+   */
+  exitoModal(titulo: string, htmlContenido: string) {
+    return Swal.fire({
+      icon: 'success',
+      title: titulo,
+      html: htmlContenido,
+      confirmButtonColor: '#059669', // emerald-600
+      confirmButtonText: 'Entendido',
+      customClass: {
+        popup: 'rounded-3xl shadow-2xl p-6 border border-slate-100',
+        title: 'text-lg font-bold text-slate-900',
+        confirmButton: 'rounded-xl px-5 py-2.5 font-bold text-xs shadow-md',
+      },
+    });
+  },
+
+  /**
    * Alerta de éxito.
    */
   exito(titulo: string, mensaje?: string) {

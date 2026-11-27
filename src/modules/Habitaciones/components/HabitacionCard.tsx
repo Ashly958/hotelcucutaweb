@@ -52,17 +52,6 @@ export function HabitacionCard({ habitacion, onSeleccionar, onEditar }: Habitaci
       className="group relative bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-200/60 shadow-soft hover:shadow-soft-md hover:border-slate-300/80 hover:-translate-y-0.5 transition-all duration-200 cursor-pointer flex flex-col justify-between"
     >
       <div>
-        {/* Imagen de la habitación (si existe) */}
-        {habitacion.imagenUrl && (
-          <div className="w-full h-28 mb-3 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0">
-            <img
-              src={habitacion.imagenUrl.startsWith('http') ? habitacion.imagenUrl : `http://localhost:8000${habitacion.imagenUrl}`}
-              alt={`Habitación ${numero}`}
-              className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-            />
-          </div>
-        )}
-
         {/* Cabecera de la Tarjeta */}
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-baseline gap-1.5">
