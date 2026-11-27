@@ -12,6 +12,8 @@ import { ReportesPage } from '@/modules/Reportes/pages/ReportesPage';
 import { ServiciosPublicosPage } from '@/modules/ServiciosPublicos/pages/ServiciosPublicosPage';
 import { ReservasPage } from '@/modules/Reservas/pages/ReservasPage';
 import { ParqueaderoPage } from '@/modules/Parqueadero/pages/ParqueaderoPage';
+import { GastosPage } from '@/modules/Gastos/pages/GastosPage';
+import { PersonalPage } from '@/modules/Personal/pages/PersonalPage';
 import { ProtectedRoute } from './ProtectedRoute';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { MainLayout } from '@/layouts/MainLayout';
@@ -161,6 +163,28 @@ export function AppRoutes() {
           <ProtectedRoute rolesPermitidos={['ADMIN', 'RECEPCION']}>
             <MainLayout>
               <ParqueaderoPage />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/gastos"
+        element={
+          <ProtectedRoute rolesPermitidos={['ADMIN', 'RECEPCION']}>
+            <MainLayout>
+              <GastosPage />
+            </MainLayout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/personal"
+        element={
+          <ProtectedRoute rolesPermitidos={['ADMIN', 'RECEPCION']}>
+            <MainLayout>
+              <PersonalPage />
             </MainLayout>
           </ProtectedRoute>
         }

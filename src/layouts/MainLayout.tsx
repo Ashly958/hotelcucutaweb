@@ -13,6 +13,8 @@ import {
   Zap,
   CalendarDays,
   Car,
+  DollarSign,
+  UserCheck,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -63,6 +65,18 @@ const NAV_ITEMS: NavItem[] = [
     to: '/facturacion',
     label: 'Caja & Facturación',
     icon: CreditCard,
+    roles: ['ADMIN', 'RECEPCION'],
+  },
+  {
+    to: '/gastos',
+    label: 'Control de Gastos',
+    icon: DollarSign,
+    roles: ['ADMIN', 'RECEPCION'],
+  },
+  {
+    to: '/personal',
+    label: 'Personal & Nómina',
+    icon: UserCheck,
     roles: ['ADMIN', 'RECEPCION'],
   },
   {
